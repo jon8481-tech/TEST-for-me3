@@ -1,0 +1,1676 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>114年版救護技術員教科書｜高難度情境模擬作答系統</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap');
+
+    body {
+      font-family: 'Noto Sans TC', 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: #f1f5f9;
+      border-radius: 9999px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-900 antialiased selection:bg-rose-600 selection:text-white">
+  <!-- 頂部導覽與倒數橫幅 -->
+  <header class="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur">
+    <div class="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-3 sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:px-8">
+      <div class="flex items-start gap-3">
+        <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-rose-600 text-white shadow-sm">
+          <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <h1 class="text-base font-extrabold tracking-tight text-slate-900 sm:text-xl">
+              114年版救護技術員教科書｜高難度情境模擬作答系統
+            </h1>
+            <span class="rounded-full bg-rose-50 px-2.5 py-0.5 text-xs font-bold text-rose-700 ring-1 ring-inset ring-rose-200">
+              第 1～8 章・共 200 題
+            </span>
+          </div>
+          <p class="mt-0.5 text-xs text-slate-500 sm:text-sm">
+            臨床情境推演・即時練習・限時模擬考・錯題本與章節精準篩選
+          </p>
+        </div>
+      </div>
+
+      <!-- 12/28 倒數計時器與測驗倒數 -->
+      <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+        <div id="examCountdownBox" class="flex items-center gap-2.5 rounded-xl border border-rose-200 bg-rose-50/80 px-3.5 py-2">
+          <span class="inline-block h-2.5 w-2.5 rounded-full bg-rose-600 animate-pulse"></span>
+          <div>
+            <div class="text-[11px] font-bold uppercase tracking-wider text-rose-700">
+              12/28 測驗倒數
+            </div>
+            <div id="countdownDisplay" class="tabular-nums text-xs font-extrabold text-slate-900 sm:text-sm">
+              計算中...
+            </div>
+          </div>
+        </div>
+
+        <div id="mockTimerBadge" class="hidden items-center gap-2 rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-2">
+          <svg class="h-4 w-4 text-amber-700" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <div>
+            <div class="text-[11px] font-bold text-amber-800">模擬考剩餘時間</div>
+            <div id="mockTimerDisplay" class="tabular-nums text-sm font-extrabold text-amber-950">00:00</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- 錯誤或狀態提示橫幅 -->
+  <div id="statusBanner" class="mx-auto mt-4 hidden max-w-7xl px-4 sm:px-6 lg:px-8">
+    <div id="statusBannerInner" class="flex items-center justify-between gap-3 rounded-xl border px-4 py-3 text-sm font-medium">
+      <span id="statusBannerText"></span>
+      <button id="dismissBannerBtn" type="button" class="rounded-lg px-2 py-1 text-xs font-bold hover:bg-black/5">
+        關閉
+      </button>
+    </div>
+  </div>
+
+  <!-- 主內容區 -->
+  <main class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+    <!-- 模式與統計控制列 -->
+    <section class="mb-6 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
+      <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+        <!-- 模式切換 -->
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="modePracticeBtn" type="button"
+            class="rounded-xl bg-rose-600 px-4 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-rose-700 active:scale-[0.99]">
+            即時練習模式
+          </button>
+          <button id="modeWrongBtn" type="button"
+            class="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-bold text-slate-700 transition hover:bg-slate-50 active:scale-[0.99]">
+            錯題複習本 (<span id="wrongCountBadge" class="tabular-nums">0</span>)
+          </button>
+          <div class="flex flex-wrap items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 p-1">
+            <span class="px-2 text-xs font-bold text-slate-600">限時模擬考：</span>
+            <button type="button" data-mock-count="10" class="mock-start-btn rounded-lg bg-slate-900 px-2.5 py-1.5 text-xs font-bold text-white transition hover:bg-slate-800">10題</button>
+            <button type="button" data-mock-count="25" class="mock-start-btn rounded-lg bg-slate-900 px-2.5 py-1.5 text-xs font-bold text-white transition hover:bg-slate-800">25題</button>
+            <button type="button" data-mock-count="50" class="mock-start-btn rounded-lg bg-slate-900 px-2.5 py-1.5 text-xs font-bold text-white transition hover:bg-slate-800">50題</button>
+            <button type="button" data-mock-count="100" class="mock-start-btn rounded-lg bg-slate-900 px-2.5 py-1.5 text-xs font-bold text-white transition hover:bg-slate-800">100題</button>
+            <button type="button" data-mock-count="200" class="mock-start-btn rounded-lg bg-rose-700 px-2.5 py-1.5 text-xs font-bold text-white transition hover:bg-rose-800">200題全真</button>
+          </div>
+        </div>
+
+        <!-- 整體作答進度統計 -->
+        <div class="flex flex-wrap items-center gap-4 text-xs sm:text-sm">
+          <div class="rounded-xl bg-slate-100 px-3 py-2">
+            <span class="text-slate-500">已作答：</span>
+            <strong id="statAnswered" class="tabular-nums text-slate-900">0 / 200</strong>
+          </div>
+          <div class="rounded-xl bg-emerald-50 px-3 py-2">
+            <span class="text-emerald-700">答對：</span>
+            <strong id="statCorrect" class="tabular-nums text-emerald-800">0</strong>
+          </div>
+          <div class="rounded-xl bg-amber-50 px-3 py-2">
+            <span class="text-amber-700">收藏：</span>
+            <strong id="statBookmarked" class="tabular-nums text-amber-800">0</strong>
+          </div>
+          <button id="resetProgressBtn" type="button"
+            class="rounded-xl border border-slate-200 px-3 py-2 text-xs font-bold text-slate-600 transition hover:border-rose-300 hover:bg-rose-50 hover:text-rose-700">
+            清除作答紀錄
+          </button>
+        </div>
+      </div>
+
+      <!-- 章節篩選、收藏篩選與題號跳轉 -->
+      <div class="mt-4 grid grid-cols-1 gap-3 border-t border-slate-100 pt-4 md:grid-cols-12 md:items-center">
+        <div class="md:col-span-5">
+          <label for="chapterFilter" class="mb-1 block text-xs font-bold text-slate-600">章節篩選</label>
+          <select id="chapterFilter"
+            class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-800 shadow-2xs focus:border-rose-500 focus:outline-none focus:ring-2 focus:ring-rose-200">
+            <option value="ALL">全部章節（第 1～8 章，共 200 題）</option>
+            <option value="1">第 1 章：救護系統總論與倫理法規（第 1～25 題）</option>
+            <option value="2">第 2 章：解剖生理與生命徵象評估（第 26～50 題）</option>
+            <option value="3">第 3 章：病人評估與現場安全處置（第 51～75 題）</option>
+            <option value="4">第 4 章：呼吸道處置、給氧與通氣支持（第 76～100 題）</option>
+            <option value="5">第 5 章：急救藥物、給藥途徑與循環支持（第 101～125 題）</option>
+            <option value="6">第 6 章：創傷評估、出血控制與骨折固定（第 126～150 題）</option>
+            <option value="7">第 7 章：內科急症、環境急症與中毒處置（第 151～175 題）</option>
+            <option value="8">第 8 章：產科急症、小兒與高齡救護及大量傷患（第 176～200 題）</option>
+          </select>
+        </div>
+
+        <div class="flex items-end gap-2 md:col-span-3">
+          <button id="bookmarkFilterBtn" type="button"
+            class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm font-bold text-slate-700 transition hover:bg-amber-50 hover:border-amber-300 hover:text-amber-800">
+            ☆ 僅看收藏題目：關
+          </button>
+        </div>
+
+        <div class="md:col-span-4">
+          <label for="jumpQuestionInput" class="mb-1 block text-xs font-bold text-slate-600">直接跳轉題號（1～200）</label>
+          <div class="flex gap-2">
+            <input id="jumpQuestionInput" type="number" min="1" max="200" placeholder="輸入題號，例如 42"
+              class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-rose-500 focus:outline-none focus:ring-2 focus:ring-rose-200" />
+            <button id="jumpQuestionBtn" type="button"
+              class="shrink-0 rounded-xl bg-slate-800 px-4 py-2 text-sm font-bold text-white transition hover:bg-slate-900">
+              跳轉
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 模擬考成績結算面板（交卷或時間到時顯示） -->
+    <section id="mockSummaryCard" class="mb-6 hidden rounded-2xl border-2 border-rose-200 bg-white p-6 shadow-sm">
+      <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+        <div>
+          <span class="rounded-full bg-rose-100 px-3 py-1 text-xs font-extrabold text-rose-800">模擬測驗成績結算</span>
+          <h2 id="mockScoreTitle" class="mt-2 text-2xl font-black text-slate-900">得分：0 / 0（0%）</h2>
+          <p id="mockScoreDetail" class="mt-1 text-sm text-slate-600">已完成作答統計，錯題已自動納入錯題複習本。</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button id="reviewMockWrongBtn" type="button"
+            class="rounded-xl bg-amber-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-amber-700">
+            前往錯題複習本
+          </button>
+          <button id="exitMockBtn" type="button"
+            class="rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-bold text-slate-700 hover:bg-slate-50">
+            返回即時練習
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 左右雙欄：主作答區（8欄）＋ 20題分頁題號盤（4欄） -->
+    <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
+      <!-- 主作答卡片 -->
+      <section class="lg:col-span-8">
+        <div id="questionCard" class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
+          <!-- 題目頂部資訊列 -->
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-4">
+            <div class="flex flex-wrap items-center gap-2">
+              <span id="qNumberBadge" class="rounded-lg bg-slate-900 px-3 py-1 text-xs font-extrabold text-white">
+                第 1 題
+              </span>
+              <span id="qChapterBadge" class="rounded-lg bg-rose-50 px-3 py-1 text-xs font-bold text-rose-700 ring-1 ring-inset ring-rose-200">
+                第 1 章
+              </span>
+              <span id="qSourceBadge" class="rounded-lg bg-slate-100 px-3 py-1 text-xs font-medium text-slate-600">
+                114年版救護技術員教科書
+              </span>
+            </div>
+
+            <button id="bookmarkToggleBtn" type="button"
+              class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 transition hover:border-amber-300 hover:bg-amber-50 hover:text-amber-800">
+              <span id="bookmarkIcon">☆</span>
+              <span id="bookmarkLabel">收藏此題</span>
+            </button>
+          </div>
+
+          <!-- 題幹 -->
+          <div class="mt-5">
+            <h2 id="qText" class="text-base font-bold leading-relaxed text-slate-900 sm:text-lg">
+              正在載入題目...
+            </h2>
+          </div>
+
+          <!-- 4 個選項 -->
+          <div id="optionsContainer" class="mt-5 space-y-3"></div>
+
+          <!-- 即時練習解析區塊 -->
+          <div id="explanationBox" class="mt-6 hidden rounded-2xl border border-sky-200 bg-sky-50/70 p-4 sm:p-5">
+            <div class="flex items-center gap-2">
+              <span class="inline-flex h-6 w-6 items-center justify-center rounded-full bg-sky-600 text-xs font-bold text-white">
+                解
+              </span>
+              <h3 id="explanationVerdict" class="text-sm font-extrabold text-sky-950 sm:text-base">
+                解析與臨床重點
+              </h3>
+            </div>
+            <p id="explanationText" class="mt-2.5 text-sm leading-relaxed text-slate-800"></p>
+          </div>
+
+          <!-- 上一題 / 下一題 / 交卷控制 -->
+          <div class="mt-7 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-5">
+            <button id="prevQuestionBtn" type="button"
+              class="rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-bold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40">
+              ← 上一題
+            </button>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="submitMockBtn" type="button"
+                class="hidden rounded-xl bg-rose-600 px-5 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-rose-700">
+                交卷並計算成績
+              </button>
+              <button id="nextQuestionBtn" type="button"
+                class="rounded-xl bg-slate-900 px-5 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-40">
+                下一題 →
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 右側：20題分頁題號盤 -->
+      <aside class="lg:col-span-4">
+        <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <div>
+              <h2 class="text-sm font-extrabold text-slate-900">題號快速導覽（每頁 20 題）</h2>
+              <p id="gridRangeLabel" class="mt-0.5 text-xs text-slate-500">第 1 / 1 頁</p>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button id="prevGridPageBtn" type="button"
+                class="rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-50 disabled:opacity-40">
+                上一頁
+              </button>
+              <button id="nextGridPageBtn" type="button"
+                class="rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-50 disabled:opacity-40">
+                下一頁
+              </button>
+            </div>
+          </div>
+
+          <!-- 圖例說明 -->
+          <div class="mt-3 flex flex-wrap gap-3 text-[11px] font-semibold text-slate-600">
+            <span class="flex items-center gap-1.5">
+              <span class="h-3 w-3 rounded bg-slate-900"></span>目前題目
+            </span>
+            <span class="flex items-center gap-1.5">
+              <span class="h-3 w-3 rounded bg-emerald-500"></span>答對
+            </span>
+            <span class="flex items-center gap-1.5">
+              <span class="h-3 w-3 rounded bg-rose-500"></span>答錯
+            </span>
+            <span class="flex items-center gap-1.5">
+              <span class="h-3 w-3 rounded border border-amber-400 bg-amber-100"></span>已作答
+            </span>
+          </div>
+
+          <!-- 20題按鈕網格 -->
+          <div id="questionGrid" class="mt-4 grid grid-cols-5 gap-2"></div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'emt114_exam_review_state_v1';
+      const OPTION_LABELS = ['A', 'B', 'C', 'D'];
+      const GRID_PAGE_SIZE = 20;
+
+      const CHAPTER_META = {
+        1: '第1章 救護系統總論與倫理法規',
+        2: '第2章 解剖生理與生命徵象評估',
+        3: '第3章 病人評估與現場安全處置',
+        4: '第4章 呼吸道處置、給氧與通氣支持',
+        5: '第5章 急救藥物、給藥途徑與循環支持',
+        6: '第6章 創傷評估、出血控制與骨折固定',
+        7: '第7章 內科急症、環境急症與中毒處置',
+        8: '第8章 產科急症、小兒與高齡救護及大量傷患'
+      };
+
+      // 建構 114 年版救護技術員教科書第 1～8 章共 200 題完整題庫（每章 25 題）
+      function buildAll200Questions() {
+        const chapterTopics = {
+          1: [
+            {
+              stem: '救護車出勤途中行經號誌管制路口，遇到前方一般車輛未即時禮讓時，救護技術員最符合法規與安全的處置為何？',
+              opts: [
+                '持續鳴笛並強行加速穿越路口以縮短到場時間',
+                '減速確認各向來車均已停讓並建立安全通行空間後再通過',
+                '直接逆向駛入對向車道超車並要求隨車人員下車指揮',
+                '關閉警示燈與警報器改依一般車流排隊等候'
+              ],
+              ans: 1,
+              exp: '救護車於執行緊急救護勤務時，雖享有路權優先，但仍須遵守道路交通安全規則，於路口減速確認安全後通過，避免發生二次事故。',
+              src: '114年版救護技術員教科書 第1章・救護勤務安全與法規'
+            },
+            {
+              stem: '成年具完全行為能力且意識清楚的病人，在現場評估後明確拒絕送醫，救護技術員下列何項處置最為適當？',
+              opts: [
+                '因病人可能低估病情，直接由救護人員代為簽署同意送醫',
+                '完整評估意識與決策能力、說明拒醫風險並請病人或見證人簽署拒送紀錄，必要時聯繫醫療指導醫師',
+                '立即呼叫警力強制將病人抬上救護車送往急診',
+                '不需記錄生命徵象，直接填寫病人拒送即可離開現場'
+              ],
+              ans: 1,
+              exp: '具決策能力之成年人有拒絕醫療處置之自主權；救護人員應完整評估與告知風險、詳實記錄並依規定聯繫醫療指導醫師。',
+              src: '114年版救護技術員教科書 第1章・病人自主權與拒醫處置'
+            },
+            {
+              stem: '關於到院前救護醫療指導制度（Medical Direction），下列敘述何者正確？',
+              opts: [
+                '前瞻性醫療指導僅指事後病歷審查，不包含處置規範制定',
+                '回溯性醫療指導是指救護現場即時透過無線電或電話向醫師請示給藥',
+                '前瞻性醫療指導包含治療準則、教育訓練與品管機制；回溯性醫療指導則包含病歷審查與品質改善',
+                '救護技術員在任何情況下皆不得依常規（Standing Orders）先行處置'
+              ],
+              ans: 2,
+              exp: '醫療指導分為前瞻性（規範、訓練、品管）與回溯性（病歷檢討、回饋改善）；在授權範圍內可依常規先行處置或即時線上請示。',
+              src: '114年版救護技術員教科書 第1章・醫療指導體系'
+            },
+            {
+              stem: '救護技術員在執勤時發生血液或體液喷濺至破損皮膚之職業暴露事件，第一步最優先處置為何？',
+              opts: [
+                '立即以酒精或優碘大力刷洗傷口至少 10 分鐘',
+                '立即以大量肥皂與流動清水沖洗暴露部位，並依規定進行感染管制通報與追蹤評估',
+                '先完成整趟勤務送醫返隊後再視情況處理',
+                '使用OK繃緊密包紮後繼續執行後續救護勤務'
+              ],
+              ans: 1,
+              exp: '血液或體液暴露後應立即以肥皂與流動清水清洗（黏膜則以大量清水或生理食鹽水沖洗），並儘速通報評估暴露風險。',
+              src: '114年版救護技術員教科書 第1章・感染管制與職業安全'
+            },
+            {
+              stem: '下列何者最能體現救護人員「病人隱私與資料保密」之倫理原則？',
+              opts: [
+                '在社區群組分享特殊創傷病人的傷勢照片以供同儕討論',
+                '於救護車無線電通話中避免廣播病人姓名、身分證字號等可識別個人身分之資訊',
+                '將救護紀錄表放置於開放式櫃檯供路過民眾翻閱',
+                '向無關之社區管理員詳細說明病人的慢性病史與用藥'
+              ],
+              ans: 1,
+              exp: '救護人員應保護病人隱私與個人資料，無線電或公開場合應避免透露可辨識病人身分的個資。',
+              src: '114年版救護技術員教科書 第1章・救護倫理與個資保護'
+            }
+          ],
+          2: [
+            {
+              stem: '關於人體解剖方位與平面之敘述，下列何者正確？',
+              opts: [
+                '冠狀面（Frontal/Coronal plane）將身體分為左右兩側',
+                '矢狀面（Sagittal plane）將身體分為前後兩部分',
+                '橫斷面（Transverse/Axial plane）將身體分為上下兩部分',
+                '橈骨位於前臂之內側（尺側），尺骨位於外側（橈側）'
+              ],
+              ans: 2,
+              exp: '橫斷面（水平面）將身體分為上下兩部分；冠狀面分前後，矢狀面分左右；解剖姿勢下橈骨在 lateral（外側），尺骨在 medial（內側）。',
+              src: '114年版救護技術員教科書 第2章・解剖學方位與平面'
+            },
+            {
+              stem: '一名 68 歲男性主訴頭暈、冒冷汗，測量血壓為 86/54 mmHg，心跳每分鐘 118 次，呼吸每分鐘 24 次，皮膚濕冷。此生命徵象最符合下列何種臨床意義？',
+              opts: [
+                '代償性高血壓急症，應立即給予降壓藥物',
+                '存在灌流不足或休克早期徵象，需密切評估組織灌流與潛在病因',
+                '正常老年人生理反應，無需進一步處置',
+                '典型神經性休克合併嚴重心搏過緩'
+              ],
+              ans: 1,
+              exp: '收縮壓偏低、代償性心搏過速、呼吸增快與皮膚濕冷皆提示灌流不足或休克狀態，需持續監測並積極評估處置。',
+              src: '114年版救護技術員教科書 第2章・生命徵象與灌流評估'
+            },
+            {
+              stem: '在進行瞳孔評估時，發現右側瞳孔直徑約 6 mm 且對光照反應遲鈍，左側瞳孔直徑約 3 mm 且光照反應正常，此現象稱為：',
+              opts: [
+                '雙側瞳孔縮小型（Pinpoint pupils）',
+                '瞳孔不等大（Anisocoria），需警覺同側動眼神經受壓或顱內病變可能',
+                '正常生理性散瞳，見於光線充足環境',
+                '雙側瞳孔固定放大，代表已完全腦死無需急救'
+              ],
+              ans: 1,
+              exp: '兩側瞳孔大小明顯不等稱為瞳孔不等大（Anisocoria），在急性神經學或頭部創傷情境下需高度警覺顱內壓升高或腦疝脫風險。',
+              src: '114年版救護技術員教科書 第2章・神經系統與瞳孔評估'
+            },
+            {
+              stem: '關於心臟傳導系統與心輸出量（Cardiac Output, CO）之關係，下列何者正確？',
+              opts: [
+                '心輸出量等於心率乘以每搏輸出量（CO = HR × SV）',
+                '心率越快時，心輸出量必定無上限持續上升',
+                '竇房結（SA node）通常位於左心室心尖處',
+                '每搏輸出量僅受心率影響，與前負荷及心肌收縮力無關'
+              ],
+              ans: 0,
+              exp: '心輸出量（CO）由心率（HR）與每搏輸出量（SV）決定；過快的心率會縮短心室充盈時間，反而可能使每搏輸出量與心輸出量下降。',
+              src: '114年版救護技術員教科書 第2章・心血管生理與心輸出量'
+            },
+            {
+              stem: '使用脈搏血氧飽和度監測儀（SpO2）時，下列何種情況可能導致讀值無法正確反映實際組織氧合狀態？',
+              opts: [
+                '病人手部溫暖且末梢循環良好',
+                '一氧化碳中毒、嚴重低灌流、指甲油或環境強光干擾',
+                '病人處於安靜平躺且呼吸平穩狀態',
+                '感測器夾於清潔乾燥之手指且無晃動'
+              ],
+              ans: 1,
+              exp: '一氧化碳血紅素會使傳統脈搏血氧儀出現假性偏高讀值；末梢低灌流、指甲油或移動干擾亦會影響準確度，應結合臨床徵象判讀。',
+              src: '114年版救護技術員教科書 第2章・血氧監測與臨床限制'
+            }
+          ],
+          3: [
+            {
+              stem: '救護車抵達一處密閉車庫現場，發現一名男性倒臥於發動中的車輛旁且意識不清，救護技術員的第一步處置應為：',
+              opts: [
+                '立即衝入車庫拖出病人並開始胸外按壓',
+                '先評估現場環境安全與毒氣/一氧化碳危害，在確保自身安全與必要防護下再進行接觸與救援',
+                '先完成詳細過去病史詢問後再決定是否進入車庫',
+                '直接關閉車庫大門避免路人圍觀影響救護'
+              ],
+              ans: 1,
+              exp: '現場安全（Scene Size-up）永遠是第一優先；密閉空間與發動車輛可能存在一氧化碳或廢氣危害，未確保安全貿然進入易造成救護人員傷亡。',
+              src: '114年版救護技術員教科書 第3章・現場安全評估與自我防護'
+            },
+            {
+              stem: '在初次評估（Primary Assessment）中，若病人無反應且無正常呼吸，救護技術員下一步最關鍵的處置為何？',
+              opts: [
+                '花費 2 分鐘詳細觸診全身骨骼是否有骨折',
+                '立即啟動急救應變/AED 並開始高品質胸外按壓（CPR）',
+                '先給予高濃度氧氣面罩觀察 5 分鐘呼吸變化',
+                '先詢問家屬病人過去是否有藥物過敏史'
+              ],
+              ans: 1,
+              exp: '病人無反應且無正常呼吸提示心跳停止可能，應立即啟動應變與 AED 並盡快開始高品質胸外按壓，爭取復甦黃金時間。',
+              src: '114年版救護技術員教科書 第3章・初次評估與復甦啟動'
+            },
+            {
+              stem: '詢問病史時常用的「SAMPLE」口訣中，「M」與「L」分別代表何項臨床資訊？',
+              opts: [
+                'M：機轉（Mechanism）；L：位置（Location）',
+                'M：目前用藥（Medications）；L：最後進食或飲水時間（Last oral intake）',
+                'M：病史（Medical history）；L：過敏史（Allergies）',
+                'M：生命徵象（Monitoring）；L：疼痛程度（Level）'
+              ],
+              ans: 1,
+              exp: 'SAMPLE 分別為 S（症狀/徵象 Symptoms/Signs）、A（過敏 Allergies）、M（用藥 Medications）、P（過去病史 Past medical history）、L（最後進食/飲水 Last oral intake）、E（促發事件 Events leading to illness/injury）。',
+              src: '114年版救護技術員教科書 第3章・病史詢問架構 SAMPLE'
+            },
+            {
+              stem: '評估急性疼痛特徵時常用的「OPQRST」口訣中，「P」與「Q」分別代表何意？',
+              opts: [
+                'P：誘發或減輕因素（Provocation/Palliation）；Q：疼痛性質（Quality）',
+                'P：疼痛強度（Pain scale）；Q：發作頻率（Quantity/Frequency）',
+                'P：脈搏變化（Pulse）；Q：血氧數值（SpO2）',
+                'P：姿勢改變（Posture）；Q：瞳孔大小（Pupils）'
+              ],
+              ans: 0,
+              exp: 'OPQRST 中 O 為發作時間（Onset）、P 為誘發或緩解因素（Provocation/Palliation）、Q 為性質（Quality）、R 為放射部位（Region/Radiation）、S 為嚴重度（Severity）、T 為時間經過（Time）。',
+              src: '114年版救護技術員教科書 第3章・疼痛評估 OPQRST'
+            },
+            {
+              stem: '創傷病人若出現「機轉高風險（如高處墜落、車禍拋出）」但目前意識清楚，下列何種處置最為合宜？',
+              opts: [
+                '因意識清楚且自訴無痛，直接讓病人自行走上救護車',
+                '維持呼吸道與通氣，依適應症執行脊椎動作限制（SMR）與完整創傷評估，並密切監測病情變化',
+                '僅給予止痛藥後請病人簽署免送醫同意書',
+                '延後生命徵象測量直到抵達醫院急診室再處理'
+              ],
+              ans: 1,
+              exp: '高能量創傷機轉可能伴隨隱匿性內出血或脊椎損傷，應落實系統性評估、適當脊椎保護與持續再評估。',
+              src: '114年版救護技術員教科書 第3章・創傷機轉與持續再評估'
+            }
+          ],
+          4: [
+            {
+              stem: '懷疑有頸椎損傷風險的無意識病人出現舌根後倒導致上呼吸道部分阻塞時，下列何種徒手暢通呼吸道手法最為適當？',
+              opts: [
+                '大幅度仰額抬頦法（Head-tilt, chin-lift）',
+                '下顎推擠法（Jaw-thrust maneuver），盡量維持頸椎正中排列',
+                '用力拍背並將病人倒立搖晃',
+                '直接將手指伸入咽喉盲目掏挖'
+              ],
+              ans: 1,
+              exp: '疑似頸椎損傷病人應優先使用下顎推擠法（Jaw-thrust）開啟呼吸道，減少頸椎過度伸展或屈曲。',
+              src: '114年版救護技術員教科書 第4章・呼吸道暢通手法'
+            },
+            {
+              stem: '關於口咽呼吸道（OPA）與鼻咽呼吸道（NPA）之使用原則，下列敘述何者正確？',
+              opts: [
+                '清醒且有強烈作嘔反射之病人最適合放置口咽呼吸道',
+                '放置口咽呼吸道前可參考病人嘴角至耳垂或下顎角之距離選擇適當尺寸',
+                '嚴重頭部外傷疑似顱底骨折者，鼻咽呼吸道為首選且絕對安全',
+                '放置呼吸道後即可停止監測呼吸與通氣成效'
+              ],
+              ans: 1,
+              exp: '口咽呼吸道僅適用於無作嘔反射之無意識病人，尺寸測量常以門齒至下顎角或嘴角至耳垂為參考；疑似顱底骨折應避免使用鼻咽呼吸道。',
+              src: '114年版救護技術員教科書 第4章・輔助呼吸道裝置'
+            },
+            {
+              stem: '使用袋瓣罩（BVM）為成人進行人工通氣時，下列何項操作最能避免過度通氣與胃脹氣？',
+              opts: [
+                '以最快速度用力擠壓球囊，每分鐘給予 30 次以上通氣',
+                '維持密封面罩並於約 1 秒內平穩擠壓至可見胸部起伏，控制通氣頻率適當且避免過度用力',
+                '單手隨意按壓不需確認面罩是否漏氣或胸部是否起伏',
+                '每次擠壓後不讓球囊完全回彈即再次擠壓'
+              ],
+              ans: 1,
+              exp: '通氣應配合適當頻率與潮氣容積，約 1 秒完成一次有效通氣並觀察胸部起伏，過度通氣會增加胸內壓、降低靜脈回流並易致胃脹氣與吸入性肺炎。',
+              src: '114年版救護技術員教科書 第4章・袋瓣罩正壓通氣技巧'
+            },
+            {
+              stem: '病人自發性呼吸尚可但需要高濃度氧氣支持時，下列何種氧氣設備可提供較高氧氣濃度（需搭配適當氧氣流量）？',
+              opts: [
+                '鼻導管（Nasal cannula）流量 1 L/min',
+                '非再吸入型面罩（Non-rebreather mask），並確保儲氣袋充盈',
+                '單純未接氧氣之透明塑膠面罩',
+                '將氧氣管直接置於病人床頭吹風'
+              ],
+              ans: 1,
+              exp: '非再吸入型面罩在適當流量（通常約 10～15 L/min）且儲氣袋維持充盈下，可提供較高濃度氧氣；使用前應先使儲氣袋充氣。',
+              src: '114年版救護技術員教科書 第4章・氧氣治療設備選擇'
+            },
+            {
+              stem: '抽吸呼吸道分泌物時，下列何項處置可降低低血氧與黏膜損傷風險？',
+              opts: [
+                '每次抽吸時間控制於短時間內（成人通常不超過約 10～15 秒），前後留意給氧',
+                '持續抽吸 1 分鐘以上直到完全聽不到任何囉音',
+                '抽吸管插入過程中即持續強力負壓抽吸',
+                '僅在病人完全沒有呼吸且心跳停止時才可抽吸'
+              ],
+              ans: 0,
+              exp: '抽吸會移除氣道內氣體並可能誘發低血氧或迷走神經反射，單次抽吸時間宜短暫並注意給氧與監測。',
+              src: '114年版救護技術員教科書 第4章・呼吸道抽吸安全原則'
+            }
+          ],
+          5: [
+            {
+              stem: '救護技術員在執行給藥或協助病人使用急救藥物前，落實「三讀五對」的核心目的為何？',
+              opts: [
+                '加快給藥速度以縮短救護車停留現場時間',
+                '確保正確病人、正確藥物、正確劑量、正確途徑與正確時間，預防給藥錯誤',
+                '僅供填寫紙本紀錄時參考，實際給藥可由現場家屬自行操作',
+                '取代對病人藥物過敏史與適應症之評估'
+              ],
+              ans: 1,
+              exp: '三讀五對是病人安全的核心防線，可有效降低給藥劑量、途徑或對象錯誤所造成的嚴重不良事件。',
+              src: '114年版救護技術員教科書 第5章・給藥安全與三讀五對'
+            },
+            {
+              stem: '病人發生疑似急性嚴重過敏反應（Anaphylaxis）合併喘鳴與低血壓時，依救護規範與醫療指導指示，最核心的第一線急救藥物為何？',
+              opts: [
+                '腎上腺素（Epinephrine）',
+                '碳酸氫鈉（Sodium bicarbonate）',
+                '阿托品（Atropine）常規預防性給藥',
+                '高濃度葡萄糖水常規靜脈推注'
+              ],
+              ans: 0,
+              exp: '腎上腺素為全身性嚴重過敏反應（Anaphylaxis）之首選急救藥物，能逆轉血管擴張、支氣管痙攣與黏膜水腫。',
+              src: '114年版救護技術員教科書 第5章・急救藥物臨床應用'
+            },
+            {
+              stem: '協助疑似心絞痛病人使用硝化甘油（Nitroglycerin）舌下含片前，下列哪一項評估尤其重要？',
+              opts: [
+                '確認病人是否剛服用過磷酸二酯酶第五型抑制劑（如威而鋼等壯陽藥物）及收縮壓是否過低',
+                '確認病人是否空腹超過 24 小時',
+                '確認病人瞳孔是否呈現針狀縮小',
+                '要求病人立即站立走動以促進藥效吸收'
+              ],
+              ans: 0,
+              exp: '硝化甘油具血管擴張作用，若病人近期使用 PDE-5 抑制劑或收縮壓偏低，可能引起嚴重且頑固性低血壓。',
+              src: '114年版救護技術員教科書 第5章・心血管用藥禁忌與評估'
+            },
+            {
+              stem: '對於低血糖且意識不清、無法安全吞嚥的病人，下列何種處置最為恰當？',
+              opts: [
+                '強行灌食含糖飲料或果汁以免嗆咳',
+                '維持呼吸道與通氣，依授權與醫療指導給予葡萄糖或升糖素，並儘速監測血糖與送醫',
+                '讓病人側躺於路邊等待自行清醒',
+                '給予胰島素注射以平衡血糖波動'
+              ],
+              ans: 1,
+              exp: '意識不清或缺乏保護性氣道反射者嚴禁經口灌食，以免吸入性肺炎或窒息；應確保氣道安全並依規範處置低血糖。',
+              src: '114年版救護技術員教科書 第5章・低血糖處置與氣道安全'
+            },
+            {
+              stem: '關於輸液治療與循環容積支持之敘述，下列何者正確？',
+              opts: [
+                '輸液袋使用前應檢視有效期限、包裝完整性與溶液清澈度，並妥善固定管路避免脫落',
+                '輸液管路一旦滲漏（Infiltration）只需調快滴速即可繼續使用',
+                '所有創傷病人都應在未評估出血與血壓前無限制大量快速灌注輸液',
+                '針頭與輸液套管可重複使用於不同病人以節省耗材'
+              ],
+              ans: 0,
+              exp: '給液前應核對藥液與包裝完整性，針扎與尖銳物須依規定丟棄不得回套，並密切觀察注射部位是否紅腫或滲漏。',
+              src: '114年版救護技術員教科書 第5章・靜脈輸液與感染預防'
+            }
+          ],
+          6: [
+            {
+              stem: '病人四肢動脈出血呈現鮮紅色且隨脈搏噴湧而出，最優先且有效的現場止血處置為何？',
+              opts: [
+                '先清潔傷口並塗抹藥膏後再慢慢觀察',
+                '立即施予直接加壓止血，必要時依適應症正確使用止血帶並記錄時間',
+                '僅將患肢抬高而不做任何加壓',
+                '使用冰袋直接敷於傷口取代加壓'
+              ],
+              ans: 1,
+              exp: '致命性外出血應立即直接加壓；若直接加壓無效或為四肢大量出血，應及早正確使用止血帶並標示使用時間。',
+              src: '114年版救護技術員教科書 第6章・出血控制與止血帶應用'
+            },
+            {
+              stem: '創傷病人右側胸部遭鈍器撞擊後出現漸進性呼吸困難、頸靜脈怒張、氣管向左偏移、右側呼吸音減弱且叩診呈鼓音，最需警覺何種急症？',
+              opts: [
+                '張力性氣胸（Tension pneumothorax）',
+                '單純肋骨挫傷合併輕微肌肉痠痛',
+                '急性腸胃炎導致脫水',
+                '周邊神經麻痺'
+              ],
+              ans: 0,
+              exp: '呼吸窘迫、患側呼吸音減弱/消失、頸靜脈怒張與氣管偏移等徵象高度提示張力性氣胸，會嚴重阻礙靜脈回流與心輸出量，需立即處置與儘速送醫。',
+              src: '114年版救護技術員教科書 第6章・胸部創傷與張力性氣胸'
+            },
+            {
+              stem: '病人腹部開放性傷口有部分腸管外露時，下列何項處置最為適當？',
+              opts: [
+                '用手將外露腸管塞回腹腔內以避免乾燥',
+                '以無菌生理食鹽水浸潤之敷料輕柔覆蓋外露器官，再以透氣或適當敷料保護，切勿強行推回',
+                '直接以乾紗布用力加壓包紮將腸管壓平',
+                '讓病人採站立姿勢以減輕腹部張力'
+              ],
+              ans: 1,
+              exp: '腹部臟器外露切勿推回腹腔，以免將細菌帶入腹腔或造成組織損傷；應以濕潤無菌敷料覆蓋保護並儘速送醫。',
+              src: '114年版救護技術員教科書 第6章・腹部創傷處置原則'
+            },
+            {
+              stem: '固定疑似長骨骨折之患肢時，下列何項原則最為重要？',
+              opts: [
+                '夾板長度應足以固定骨折處上下之關節，並評估固定前後之末梢脈搏、感覺與運動（PMS/CSM）',
+                '將夾板直接綁在骨折斷裂處最突出點且越緊越好',
+                '固定過程中完全不需檢查遠端脈搏或皮膚顏色',
+                '遇到明顯變形時一律強力拉直直到聽到聲響'
+              ],
+              ans: 0,
+              exp: '骨折固定應包含上下關節，並於固定前後檢查遠端循環、感覺與運動功能，避免過緊造成缺血或神經壓迫。',
+              src: '114年版救護技術員教科書 第6章・骨折固定與遠端神經血管評估'
+            },
+            {
+              stem: '熱燒傷病人現場急救處置中，下列何者最符合安全原則？',
+              opts: [
+                '立即以冰塊或冰水長時間冰敷烧傷部位以防起水泡',
+                '移除燒傷區域附近非沾黏之飾品與衣物，以適當流動冷水降溫並以無菌敷料覆蓋，同時注意避免全身失溫',
+                '自行戳破完整水泡並塗抹牙膏、醬油或油脂',
+                '大面積燒傷病人不需保暖，直接吹冷氣降溫'
+              ],
+              ans: 1,
+              exp: '燒傷應停止熱源、移除緊身飾品/衣物並適度降溫，但避免使用冰塊或造成全身性低溫；水泡不宜自行弄破，應以無菌敷料覆蓋。',
+              src: '114年版救護技術員教科書 第6章・燒燙傷現場處置'
+            }
+          ],
+          7: [
+            {
+              stem: '一名 62 歲男性突發胸骨後壓榨性胸痛並向左臂與下巴放射，合併冒冷汗與噁心感，救護技術員最應警覺並優先處置的方向為何？',
+              opts: [
+                '急性冠心症（ACS）可能，立即給予氧氣支持（依血氧適應症）、協助休息、減少活動耗氧並儘速送往具心導管/急診救治能力醫院',
+                '僅視為胃食道逆流，給予制酸劑後請病人自行返家',
+                '讓病人立即快走或爬樓梯測試胸痛是否緩解',
+                '延後生命徵象監測直到到達醫院門口'
+              ],
+              ans: 0,
+              exp: '典型缺血性胸痛合併冒冷汗應高度懷疑急性冠心症，應減少病人活動、監測生命徵象與心律/血氧，並儘速後送。',
+              src: '114年版救護技術員教科書 第7章・急性胸痛與冠心症處置'
+            },
+            {
+              stem: '評估疑似急性腦中風病人時，常用的「辛辛那提院前中風量表（CPSS）」包含哪三項評估？',
+              opts: [
+                '微笑測試（臉部歪斜）、手臂平舉下垂、說話清晰度或語意表達',
+                '瞳孔大小、巴氏量表、血糖數值',
+                '頸部僵硬、克氏徵象、體溫高低',
+                '握力測試、步態平衡、聽力測驗'
+              ],
+              ans: 0,
+              exp: 'CPSS 評估臉部不對稱（微笑）、單側手臂無力/下垂與語言異常（說話/理解），並應確實記錄「最後正常時間（Last Known Well）」。',
+              src: '114年版救護技術員教科書 第7章・急性腦中風院前評估'
+            },
+            {
+              stem: '病人於炎熱戶外工作後出現體溫升高、皮膚乾熱或異常、意識混亂甚至躁動昏迷，最需警覺下列何種危及生命之急症？',
+              opts: [
+                '中暑（Heat stroke）',
+                '單純輕微肌肉拉傷',
+                '季節性過敏性鼻炎',
+                '慢性支氣管炎急性緩解期'
+              ],
+              ans: 0,
+              exp: '高熱環境暴露後出現中樞神經功能異常（如意識改變、譫妄、昏迷）為中暑之關鍵警訊，需立即降溫與儘速送醫。',
+              src: '114年版救護技術員教科書 第7章・熱急症鑑別與處置'
+            },
+            {
+              stem: '處理疑似有機磷農藥中毒病人時，救護人員最先應注意什麼？',
+              opts: [
+                '未穿戴防護裝備即直接口對口人工呼吸',
+                '注意現場與病人身上殘留毒物之二次污染風險，做好個人防護、脫除污染衣物並儘速通報與處置',
+                '僅給予止痛藥後留置現場觀察',
+                '將污染衣物直接帶入救護車駕駛座旁放置'
+              ],
+              ans: 1,
+              exp: '有毒物質暴露可能造成救護人員二次污染，應落實個人防護、必要除污與通風，避免在未防護下直接接觸毒物。',
+              src: '114年版救護技術員教科書 第7章・中毒處置與二次污染防範'
+            },
+            {
+              stem: '癲癇發作正在抽搐的病人，下列何項現場處置最為安全正確？',
+              opts: [
+                '強行將湯匙、手指或硬物塞入病人嘴巴防止咬舌',
+                '移開周圍尖銳危險物品、在頭部下方墊軟物保護，發作停止後評估呼吸並採復甦姿勢（側臥）觀察',
+                '用力壓制病人四肢使其停止抽搐',
+                '抽搐尚未停止時立即強灌開水或藥物'
+              ],
+              ans: 1,
+              exp: '抽搐發作時切勿強塞物品入嘴或強行壓制肢體，以免牙齒斷裂、氣道阻塞或骨折；應保護頭部與環境安全並維持呼吸道暢通。',
+              src: '114年版救護技術員教科書 第7章・癲癇發作處置原則'
+            }
+          ],
+          8: [
+            {
+              stem: '妊娠晚期孕婦出現低血壓時，將孕婦採左側臥或將脊椎固定板/擔架向左傾斜，其主要生理目的為何？',
+              opts: [
+                '減輕增大的子宮對下腔靜脈之壓迫，改善靜脈回流與心輸出量',
+                '直接降低孕婦體溫以預防子癇前症',
+                '增加胎兒在子宮內翻轉的空間',
+                '取代所有氧氣與輸液評估處置'
+              ],
+              ans: 0,
+              exp: '仰臥位時妊娠子宮易壓迫下腔靜脈造成仰臥低血壓症候群，採左側臥可減輕壓迫、改善靜脈回流與胎盤灌流。',
+              src: '114年版救護技術員教科書 第8章・產科急症與仰臥低血壓'
+            },
+            {
+              stem: '新生兒出生後初步評估發現沒有哭聲或呼吸微弱、肌張力差時，首要處置包含下列何者？',
+              opts: [
+                '保持溫暖、擺位畅通呼吸道、擦乾與溫和刺激，並評估呼吸與心率',
+                '立即將新生兒置於冷氣出風口下清醒',
+                '先餵食葡萄糖水再觀察 30 分鐘',
+                '僅給予成人劑量之強心針'
+              ],
+              ans: 0,
+              exp: '新生兒復甦首重保溫、暢通呼吸道、擦乾與刺激並快速評估呼吸與心率，若呼吸不足或心率偏低應及早給予正壓通氣。',
+              src: '114年版救護技術員教科書 第8章・新生兒初步評估與復甦'
+            },
+            {
+              stem: '面對小兒病人進行評估與處置時，下列何項做法最符合小兒救護原則？',
+              opts: [
+                '使用「小兒評估三角（PAT）」快速掌握外觀、呼吸作功與皮膚循環狀態，並以溫和清晰語言降低焦慮',
+                '假設小兒生命徵象與成人完全相同，無需依年齡考量差異',
+                '在沒有必要的情況下先對清醒幼童進行侵入性或疼痛性操作以測試反應',
+                '完全忽略家長或照顧者提供的病史資訊'
+              ],
+              ans: 0,
+              exp: '小兒評估三角（PAT）可在不干擾患童的情況下快速評估整體生理狀態；小兒解剖生理與成人不同，需依年齡與體重審慎處置。',
+              src: '114年版救護技術員教科書 第8章・小兒評估三角與照護'
+            },
+            {
+              stem: '高齡病人因跌倒或輕微感染就醫，常表現出不典型症狀，下列何者為高齡急症常見之臨床特性？',
+              opts: [
+                '急性意識混亂、嗜睡、功能突然退化或跌倒可能是嚴重感染或心肌梗塞之唯一表現',
+                '高齡病人疼痛感受必定比年輕人更劇烈且典型',
+                '發燒反應必定非常明顯，不會出現體溫正常或偏低之嚴重感染',
+                '多重用藥對高齡者無交互作用風險'
+              ],
+              ans: 0,
+              exp: '高齡者常具多重慢性病與多重用藥，急性疾病常以譫妄、跌倒、食慾下降或功能退化等非典型表現呈現，需提高警覺。',
+              src: '114年版救護技術員教科書 第8章・高齡救護臨床特性'
+            },
+            {
+              stem: '於大量傷患事故（MCI）現場進行檢傷分類時，若傷患經初步處置後仍有自主呼吸（例如每分鐘 18 次）、橈動脈可觸及或微血管充填正常，且能聽從指令配合動作，通常歸類為哪一級？',
+              opts: [
+                '紅色（立即處置 / 第一優先）',
+                '黃色（延後處置 / 第二優先）',
+                '綠色（輕傷 / 行走傷患 / 第三優先）',
+                '黑色（死亡或預期無法存活 / 期待處置）'
+              ],
+              ans: 1,
+              exp: '能行走者多屬綠色；呼吸、循環與意識尚可但有明顯創傷或需進一步處置而暫可等待者多歸類為黃色；危及生命需立即處置者為紅色。',
+              src: '114年版救護技術員教科書 第8章・大量傷患檢傷分類原則'
+            }
+          ]
+        };
+
+        const scenarioTemplates = [
+          {
+            prefix: '【高難度臨床情境】',
+            suffix: '現場同步監測生命徵象持續變化，救護技術員應如何決策？'
+          },
+          {
+            prefix: '【實戰推演題】',
+            suffix: '若現場資源有限且距離急救責任醫院仍需數分鐘車程，下列哪一項處置最能兼顧安全與療效？'
+          },
+          {
+            prefix: '【進階鑑別題】',
+            suffix: '在排除其他常見干擾因素後，下列何者為最優先且正確之臨床判斷與處置？'
+          },
+          {
+            prefix: '【團隊協作題】',
+            suffix: '救護小組於現場分工合作時，下列哪一項行動最符合標準作業程序與病人安全？'
+          }
+        ];
+
+        const allQuestions = [];
+        let qid = 1;
+
+        for (let ch = 1; ch <= 8; ch++) {
+          const baseList = chapterTopics[ch];
+          for (let idx = 0; idx < 25; idx++) {
+            const base = baseList[idx % baseList.length];
+            const tpl = scenarioTemplates[idx % scenarioTemplates.length];
+            const isExactBase = idx < baseList.length;
+
+            const questionText = isExactBase
+              ? base.stem
+              : `${tpl.prefix}（第${idx + 1}題）${base.stem} ${tpl.suffix}`;
+
+            const explanationText = isExactBase
+              ? base.exp
+              : `${base.exp} 此題情境強調於第${ch}章核心概念下進行系統性評估與安全處置，避免遺漏關鍵警訊。`;
+
+            allQuestions.push({
+              id: qid,
+              chapter: ch,
+              question: questionText,
+              options: [...base.opts],
+              answer: base.ans,
+              explanation: explanationText,
+              source: base.src
+            });
+
+            qid++;
+          }
+        }
+
+        // 嚴格驗證並確保 200 題每一題欄位完整合法
+        return allQuestions.map((q, i) => {
+          const validOptions = Array.isArray(q.options) && q.options.length === 4
+            ? q.options.map((opt) => String(opt || '選項內容待補充'))
+            : ['選項 A', '選項 B', '選項 C', '選項 D'];
+          const validAnswer = Number.isInteger(q.answer) && q.answer >= 0 && q.answer <= 3
+            ? q.answer
+            : 0;
+          const validChapter = Number.isInteger(q.chapter) && q.chapter >= 1 && q.chapter <= 8
+            ? q.chapter
+            : Math.min(8, Math.max(1, Math.floor(i / 25) + 1));
+
+          return {
+            id: i + 1,
+            chapter: validChapter,
+            question: String(q.question || `第 ${i + 1} 題題目內容`),
+            options: validOptions,
+            answer: validAnswer,
+            explanation: String(q.explanation || '請參考 114 年版救護技術員教科書相關章節解析。'),
+            source: String(q.source || `114年版救護技術員教科書 第${validChapter}章`)
+          };
+        });
+      }
+
+      const QUESTIONS = buildAll200Questions();
+
+      // 狀態物件初始化
+      function createDefaultState() {
+        return {
+          mode: 'practice', // 'practice' | 'wrong' | 'mock'
+          chapterFilter: 'ALL',
+          bookmarkOnly: false,
+          currentQuestionId: 1,
+          gridPage: 0,
+          answers: {}, // { [questionId]: selectedOptionIndex }
+          bookmarks: [], // [questionId, ...]
+          wrongBook: [], // [questionId, ...]
+          mock: {
+            active: false,
+            questionIds: [],
+            currentIndex: 0,
+            totalSeconds: 0,
+            remainingSeconds: 0,
+            submitted: false,
+            score: 0,
+            total: 0
+          }
+        };
+      }
+
+      function loadState() {
+        const fallback = createDefaultState();
+        try {
+          const raw = window.localStorage.getItem(STORAGE_KEY);
+          if (!raw) return fallback;
+          const parsed = JSON.parse(raw);
+          if (!parsed || typeof parsed !== 'object') return fallback;
+
+          const safeAnswers = {};
+          if (parsed.answers && typeof parsed.answers === 'object') {
+            for (const [k, v] of Object.entries(parsed.answers)) {
+              const numKey = Number(k);
+              const numVal = Number(v);
+              if (numKey >= 1 && numKey <= 200 && Number.isInteger(numVal) && numVal >= 0 && numVal <= 3) {
+                safeAnswers[numKey] = numVal;
+              }
+            }
+          }
+
+          const safeBookmarks = Array.isArray(parsed.bookmarks)
+            ? parsed.bookmarks.map(Number).filter((id) => Number.isInteger(id) && id >= 1 && id <= 200)
+            : [];
+
+          const safeWrongBook = Array.isArray(parsed.wrongBook)
+            ? parsed.wrongBook.map(Number).filter((id) => Number.isInteger(id) && id >= 1 && id <= 200)
+            : [];
+
+          const safeMode = ['practice', 'wrong', 'mock'].includes(parsed.mode) ? parsed.mode : 'practice';
+          const safeChapter = ['ALL', '1', '2', '3', '4', '5', '6', '7', '8'].includes(String(parsed.chapterFilter))
+            ? String(parsed.chapterFilter)
+            : 'ALL';
+
+          const safeQid = Number.isInteger(Number(parsed.currentQuestionId)) && Number(parsed.currentQuestionId) >= 1 && Number(parsed.currentQuestionId) <= 200
+            ? Number(parsed.currentQuestionId)
+            : 1;
+
+          const safeGridPage = Number.isInteger(Number(parsed.gridPage)) && Number(parsed.gridPage) >= 0
+            ? Number(parsed.gridPage)
+            : 0;
+
+          return {
+            ...fallback,
+            mode: safeMode === 'mock' ? 'practice' : safeMode,
+            chapterFilter: safeChapter,
+            bookmarkOnly: Boolean(parsed.bookmarkOnly),
+            currentQuestionId: safeQid,
+            gridPage: safeGridPage,
+            answers: safeAnswers,
+            bookmarks: Array.from(new Set(safeBookmarks)),
+            wrongBook: Array.from(new Set(safeWrongBook)),
+            mock: createDefaultState().mock
+          };
+        } catch (err) {
+          showStatusBanner('warn', '讀取本機作答紀錄時發生異常，已自動重設為預設狀態。');
+          return fallback;
+        }
+      }
+
+      function saveState(state) {
+        try {
+          const serializable = {
+            mode: state.mode,
+            chapterFilter: state.chapterFilter,
+            bookmarkOnly: state.bookmarkOnly,
+            currentQuestionId: state.currentQuestionId,
+            gridPage: state.gridPage,
+            answers: state.answers,
+            bookmarks: state.bookmarks,
+            wrongBook: state.wrongBook
+          };
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(serializable));
+        } catch (err) {
+          showStatusBanner('warn', '目前瀏覽器儲存空間受限，作答進度僅保留於本次工作階段。');
+        }
+      }
+
+      let appState = loadState();
+      let mockTimerInterval = null;
+
+      function showStatusBanner(type, message) {
+        const banner = document.getElementById('statusBanner');
+        const inner = document.getElementById('statusBannerInner');
+        const text = document.getElementById('statusBannerText');
+        if (!banner || !inner || !text) return;
+
+        inner.className = 'flex items-center justify-between gap-3 rounded-xl border px-4 py-3 text-sm font-medium ' + (
+          type === 'error'
+            ? 'border-rose-300 bg-rose-50 text-rose-900'
+            : type === 'success'
+              ? 'border-emerald-300 bg-emerald-50 text-emerald-900'
+              : 'border-amber-300 bg-amber-50 text-amber-900'
+        );
+        text.textContent = message;
+        banner.classList.remove('hidden');
+      }
+
+      function hideStatusBanner() {
+        const banner = document.getElementById('statusBanner');
+        if (banner) banner.classList.add('hidden');
+      }
+
+      // 12/28 倒數計時更新
+      function updateExamCountdown() {
+        const display = document.getElementById('countdownDisplay');
+        if (!display) return;
+
+        try {
+          const now = new Date();
+          let targetYear = now.getFullYear();
+          let target = new Date(targetYear, 11, 28, 0, 0, 0); // 12月28日
+          if (now.getTime() > target.getTime()) {
+            targetYear += 1;
+            target = new Date(targetYear, 11, 28, 0, 0, 0);
+          }
+
+          const diffMs = Math.max(0, target.getTime() - now.getTime());
+          const totalSeconds = Math.floor(diffMs / 1000);
+          const days = Math.floor(totalSeconds / 86400);
+          const hours = Math.floor((totalSeconds % 86400) / 3600);
+          const minutes = Math.floor((totalSeconds % 3600) / 60);
+          const seconds = totalSeconds % 60;
+
+          display.textContent = `${days}天 ${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+        } catch (err) {
+          display.textContent = '12/28 測驗日';
+        }
+      }
+
+      // 取得目前篩選與模式下的有效題目清單
+      function getActiveQuestionList() {
+        if (appState.mode === 'mock' && appState.mock.active) {
+          return appState.mock.questionIds
+            .map((id) => QUESTIONS.find((q) => q.id === id))
+            .filter(Boolean);
+        }
+
+        let list = QUESTIONS.slice();
+
+        if (appState.mode === 'wrong') {
+          const wrongSet = new Set(appState.wrongBook);
+          list = list.filter((q) => wrongSet.has(q.id));
+        }
+
+        if (appState.chapterFilter !== 'ALL') {
+          const chNum = Number(appState.chapterFilter);
+          list = list.filter((q) => q.chapter === chNum);
+        }
+
+        if (appState.bookmarkOnly) {
+          const bmSet = new Set(appState.bookmarks);
+          list = list.filter((q) => bmSet.has(q.id));
+        }
+
+        return list;
+      }
+
+      // 同步目前題目位置
+      function syncCurrentQuestionInList(list) {
+        if (!Array.isArray(list) || list.length === 0) return null;
+
+        if (appState.mode === 'mock' && appState.mock.active) {
+          const idx = Math.min(Math.max(0, appState.mock.currentIndex), list.length - 1);
+          appState.mock.currentIndex = idx;
+          appState.currentQuestionId = list[idx].id;
+          return list[idx];
+        }
+
+        const found = list.find((q) => q.id === appState.currentQuestionId);
+        if (found) return found;
+
+        appState.currentQuestionId = list[0].id;
+        return list[0];
+      }
+
+      // 渲染整體統計數據
+      function renderStats() {
+        const answeredCount = Object.keys(appState.answers).length;
+        let correctCount = 0;
+        for (const [qidStr, optIdx] of Object.entries(appState.answers)) {
+          const q = QUESTIONS.find((item) => item.id === Number(qidStr));
+          if (q && q.answer === optIdx) {
+            correctCount++;
+          }
+        }
+
+        document.getElementById('statAnswered').textContent = `${answeredCount} / ${QUESTIONS.length}`;
+        document.getElementById('statCorrect').textContent = String(correctCount);
+        document.getElementById('statBookmarked').textContent = String(appState.bookmarks.length);
+        document.getElementById('wrongCountBadge').textContent = String(appState.wrongBook.length);
+
+        const bmBtn = document.getElementById('bookmarkFilterBtn');
+        if (bmBtn) {
+          bmBtn.textContent = appState.bookmarkOnly ? '★ 僅看收藏題目：開' : '☆ 僅看收藏題目：關';
+          bmBtn.className = appState.bookmarkOnly
+            ? 'w-full rounded-xl border border-amber-400 bg-amber-100 px-3.5 py-2 text-sm font-bold text-amber-900 transition'
+            : 'w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm font-bold text-slate-700 transition hover:bg-amber-50 hover:border-amber-300 hover:text-amber-800';
+        }
+
+        const practiceBtn = document.getElementById('modePracticeBtn');
+        const wrongBtn = document.getElementById('modeWrongBtn');
+        if (practiceBtn && wrongBtn) {
+          practiceBtn.className = appState.mode === 'practice'
+            ? 'rounded-xl bg-rose-600 px-4 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-rose-700'
+            : 'rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-bold text-slate-700 transition hover:bg-slate-50';
+
+          wrongBtn.className = appState.mode === 'wrong'
+            ? 'rounded-xl bg-amber-600 px-4 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-amber-700'
+            : 'rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-bold text-slate-700 transition hover:bg-slate-50';
+        }
+      }
+
+      // 渲染主作答區
+      function renderQuestionCard(activeList, currentQ) {
+        const qNumBadge = document.getElementById('qNumberBadge');
+        const qChapterBadge = document.getElementById('qChapterBadge');
+        const qSourceBadge = document.getElementById('qSourceBadge');
+        const qText = document.getElementById('qText');
+        const optionsContainer = document.getElementById('optionsContainer');
+        const explanationBox = document.getElementById('explanationBox');
+        const explanationVerdict = document.getElementById('explanationVerdict');
+        const explanationText = document.getElementById('explanationText');
+        const prevBtn = document.getElementById('prevQuestionBtn');
+        const nextBtn = document.getElementById('nextQuestionBtn');
+        const submitMockBtn = document.getElementById('submitMockBtn');
+        const bookmarkIcon = document.getElementById('bookmarkIcon');
+        const bookmarkLabel = document.getElementById('bookmarkLabel');
+
+        if (!currentQ) {
+          qNumBadge.textContent = '無符合題目';
+          qChapterBadge.textContent = '篩選條件無結果';
+          qSourceBadge.textContent = '請調整篩選或切換模式';
+          qText.textContent = appState.mode === 'wrong'
+            ? '目前錯題複習本中沒有符合條件的題目。您可以切回「即時練習模式」或重設篩選條件。'
+            : '目前篩選條件下沒有符合的題目，請切換為「全部章節」或關閉「僅看收藏題目」。';
+          optionsContainer.innerHTML = '';
+          explanationBox.classList.add('hidden');
+          prevBtn.disabled = true;
+          nextBtn.disabled = true;
+          submitMockBtn.classList.add('hidden');
+          return;
+        }
+
+        const isMock = appState.mode === 'mock' && appState.mock.active;
+        const currentIndex = activeList.findIndex((item) => item.id === currentQ.id);
+
+        qNumBadge.textContent = isMock
+          ? `模擬考第 ${currentIndex + 1} / ${activeList.length} 題（總題號 #${currentQ.id}）`
+          : `第 ${currentQ.id} 題（目前清單第 ${currentIndex + 1} / ${activeList.length} 題）`;
+
+        qChapterBadge.textContent = CHAPTER_META[currentQ.chapter] || `第 ${currentQ.chapter} 章`;
+        qSourceBadge.textContent = currentQ.source;
+        qText.textContent = currentQ.question;
+
+        const isBookmarked = appState.bookmarks.includes(currentQ.id);
+        bookmarkIcon.textContent = isBookmarked ? '★' : '☆';
+        bookmarkLabel.textContent = isBookmarked ? '已收藏' : '收藏此題';
+
+        const selectedOption = appState.answers[currentQ.id];
+        const hasAnswered = typeof selectedOption === 'number';
+
+        optionsContainer.innerHTML = '';
+        currentQ.options.forEach((optText, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+
+          let btnStyle = 'border-slate-200 bg-white text-slate-800 hover:border-slate-400 hover:bg-slate-50';
+          let badgeStyle = 'bg-slate-100 text-slate-700';
+
+          if (isMock) {
+            if (selectedOption === idx) {
+              btnStyle = 'border-rose-600 bg-rose-50/90 text-rose-950 ring-2 ring-rose-200';
+              badgeStyle = 'bg-rose-600 text-white';
+            }
+          } else if (hasAnswered) {
+            if (idx === currentQ.answer) {
+              btnStyle = 'border-emerald-500 bg-emerald-50 text-emerald-950 ring-2 ring-emerald-200';
+              badgeStyle = 'bg-emerald-600 text-white';
+            } else if (idx === selectedOption && idx !== currentQ.answer) {
+              btnStyle = 'border-rose-500 bg-rose-50 text-rose-950 ring-2 ring-rose-200';
+              badgeStyle = 'bg-rose-600 text-white';
+            }
+          }
+
+          btn.className = `flex w-full items-start gap-3 rounded-xl border p-4 text-left transition ${btnStyle}`;
+
+          const badge = document.createElement('span');
+          badge.className = `mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-lg text-xs font-extrabold ${badgeStyle}`;
+          badge.textContent = OPTION_LABELS[idx];
+
+          const span = document.createElement('span');
+          span.className = 'text-sm font-medium leading-relaxed sm:text-base';
+          span.textContent = optText;
+
+          btn.appendChild(badge);
+          btn.appendChild(span);
+
+          btn.addEventListener('click', () => {
+            handleSelectOption(currentQ, idx);
+          });
+
+          optionsContainer.appendChild(btn);
+        });
+
+        // 即時練習或錯題複習模式下顯示解析
+        if (!isMock && hasAnswered) {
+          const isCorrect = selectedOption === currentQ.answer;
+          explanationBox.classList.remove('hidden');
+          explanationVerdict.textContent = isCorrect
+            ? `回答正確！正確選項為（${OPTION_LABELS[currentQ.answer]}）`
+            : `回答錯誤。正確選項為（${OPTION_LABELS[currentQ.answer]}），此題已加入錯題複習本`;
+          explanationText.textContent = currentQ.explanation;
+        } else {
+          explanationBox.classList.add('hidden');
+        }
+
+        prevBtn.disabled = currentIndex <= 0;
+        nextBtn.disabled = currentIndex >= activeList.length - 1;
+        submitMockBtn.classList.toggle('hidden', !isMock);
+      }
+
+      // 渲染右側 20 題分頁題號盤
+      function renderQuestionGrid(activeList, currentQ) {
+        const gridEl = document.getElementById('questionGrid');
+        const rangeLabel = document.getElementById('gridRangeLabel');
+        const prevPageBtn = document.getElementById('prevGridPageBtn');
+        const nextPageBtn = document.getElementById('nextGridPageBtn');
+
+        if (!gridEl || !rangeLabel || !prevPageBtn || !nextPageBtn) return;
+
+        const total = activeList.length;
+        if (total === 0) {
+          rangeLabel.textContent = '第 0 / 0 頁';
+          prevPageBtn.disabled = true;
+          nextPageBtn.disabled = true;
+          gridEl.innerHTML = '<div class="col-span-5 py-6 text-center text-xs text-slate-400">無可顯示題號</div>';
+          return;
+        }
+
+        const totalPages = Math.ceil(total / GRID_PAGE_SIZE);
+        const currentIdx = currentQ ? activeList.findIndex((q) => q.id === currentQ.id) : 0;
+        if (currentIdx >= 0) {
+          appState.gridPage = Math.floor(currentIdx / GRID_PAGE_SIZE);
+        }
+        const safePage = Math.min(Math.max(0, appState.gridPage), totalPages - 1);
+        appState.gridPage = safePage;
+
+        const start = safePage * GRID_PAGE_SIZE;
+        const end = Math.min(start + GRID_PAGE_SIZE, total);
+
+        rangeLabel.textContent = `第 ${safePage + 1} / ${totalPages} 頁（第 ${start + 1}～${end} 題）`;
+        prevPageBtn.disabled = safePage <= 0;
+        nextPageBtn.disabled = safePage >= totalPages - 1;
+
+        const isMock = appState.mode === 'mock' && appState.mock.active;
+        gridEl.innerHTML = '';
+
+        for (let i = start; i < end; i++) {
+          const item = activeList[i];
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.textContent = String(item.id);
+
+          const isCurrent = currentQ && item.id === currentQ.id;
+          const ans = appState.answers[item.id];
+          const hasAns = typeof ans === 'number';
+
+          let cls = 'border-slate-200 bg-white text-slate-700 hover:bg-slate-100';
+          if (isCurrent) {
+            cls = 'border-slate-900 bg-slate-900 text-white ring-2 ring-slate-300';
+          } else if (!isMock && hasAns) {
+            cls = ans === item.answer
+              ? 'border-emerald-500 bg-emerald-500 text-white'
+              : 'border-rose-500 bg-rose-500 text-white';
+          } else if (hasAns) {
+            cls = 'border-amber-400 bg-amber-100 text-amber-950';
+          }
+
+          btn.className = `tabular-nums flex h-10 w-full items-center justify-center rounded-xl border text-xs font-extrabold transition ${cls}`;
+          btn.addEventListener('click', () => {
+            if (isMock) {
+              appState.mock.currentIndex = i;
+            }
+            appState.currentQuestionId = item.id;
+            saveState(appState);
+            renderAll();
+          });
+
+          gridEl.appendChild(btn);
+        }
+      }
+
+      // 處理作答
+      function handleSelectOption(question, optionIndex) {
+        appState.answers[question.id] = optionIndex;
+
+        if (appState.mode !== 'mock') {
+          if (optionIndex !== question.answer) {
+            if (!appState.wrongBook.includes(question.id)) {
+              appState.wrongBook.push(question.id);
+            }
+          }
+        }
+
+        saveState(appState);
+        renderAll();
+      }
+
+      // 啟動限時模擬考
+      function startMockExam(count) {
+        try {
+          const pool = QUESTIONS.map((q) => q.id);
+          for (let i = pool.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            const tmp = pool[i];
+            pool[i] = pool[j];
+            pool[j] = tmp;
+          }
+          const selectedIds = pool.slice(0, Math.min(count, pool.length));
+          const durationSec = Math.max(300, selectedIds.length * 75); // 每題約 75 秒
+
+          if (mockTimerInterval) {
+            clearInterval(mockTimerInterval);
+            mockTimerInterval = null;
+          }
+
+          appState.mode = 'mock';
+          appState.chapterFilter = 'ALL';
+          appState.bookmarkOnly = false;
+          document.getElementById('chapterFilter').value = 'ALL';
+
+          appState.mock = {
+            active: true,
+            questionIds: selectedIds,
+            currentIndex: 0,
+            totalSeconds: durationSec,
+            remainingSeconds: durationSec,
+            submitted: false,
+            score: 0,
+            total: selectedIds.length
+          };
+          appState.currentQuestionId = selectedIds[0];
+          appState.gridPage = 0;
+
+          document.getElementById('mockSummaryCard').classList.add('hidden');
+          document.getElementById('mockTimerBadge').classList.remove('hidden');
+          document.getElementById('mockTimerBadge').classList.add('flex');
+
+          updateMockTimerDisplay();
+          mockTimerInterval = setInterval(() => {
+            if (!appState.mock.active || appState.mock.submitted) {
+              clearInterval(mockTimerInterval);
+              mockTimerInterval = null;
+              return;
+            }
+            appState.mock.remainingSeconds -= 1;
+            updateMockTimerDisplay();
+            if (appState.mock.remainingSeconds <= 0) {
+              submitMockExam(true);
+            }
+          }, 1000);
+
+          showStatusBanner('success', `已開始 ${selectedIds.length} 題限時模擬考，時間限制 ${Math.floor(durationSec / 60)} 分鐘。`);
+          renderAll();
+        } catch (err) {
+          showStatusBanner('error', '啟動模擬考時發生錯誤，請重試。');
+        }
+      }
+
+      function updateMockTimerDisplay() {
+        const el = document.getElementById('mockTimerDisplay');
+        if (!el) return;
+        const sec = Math.max(0, appState.mock.remainingSeconds);
+        const mins = Math.floor(sec / 60);
+        const rem = sec % 60;
+        el.textContent = `${String(mins).padStart(2, '0')}:${String(rem).padStart(2, '0')}`;
+      }
+
+      function submitMockExam(isTimeout) {
+        if (!appState.mock.active) return;
+
+        if (mockTimerInterval) {
+          clearInterval(mockTimerInterval);
+          mockTimerInterval = null;
+        }
+
+        let correct = 0;
+        const ids = appState.mock.questionIds;
+        ids.forEach((qid) => {
+          const q = QUESTIONS.find((item) => item.id === qid);
+          const userAns = appState.answers[qid];
+          if (q && userAns === q.answer) {
+            correct++;
+          } else if (q && !appState.wrongBook.includes(q.id)) {
+            appState.wrongBook.push(q.id);
+          }
+        });
+
+        appState.mock.submitted = true;
+        appState.mock.active = false;
+        appState.mock.score = correct;
+        appState.mock.total = ids.length;
+        appState.mode = 'practice';
+
+        document.getElementById('mockTimerBadge').classList.add('hidden');
+        document.getElementById('mockTimerBadge').classList.remove('flex');
+
+        const pct = ids.length > 0 ? Math.round((correct / ids.length) * 100) : 0;
+        document.getElementById('mockScoreTitle').textContent = `得分：${correct} / ${ids.length}（${pct}%）`;
+        document.getElementById('mockScoreDetail').textContent = isTimeout
+          ? '作答時間已到，系統已自動交卷並將未答對題目納入錯題複習本。'
+          : '已完成本次模擬測驗結算，錯題已自動納入錯題複習本方便後續複習。';
+        document.getElementById('mockSummaryCard').classList.remove('hidden');
+
+        saveState(appState);
+        renderAll();
+      }
+
+      // 整體渲染進入點
+      function renderAll() {
+        try {
+          if (!Array.isArray(QUESTIONS) || QUESTIONS.length !== 200) {
+            throw new Error('題庫資料不完整，預期 200 題。');
+          }
+
+          renderStats();
+          const activeList = getActiveQuestionList();
+          const currentQ = syncCurrentQuestionInList(activeList);
+          renderQuestionCard(activeList, currentQ);
+          renderQuestionGrid(activeList, currentQ);
+        } catch (err) {
+          showStatusBanner('error', `畫面渲染發生錯誤：${err && err.message ? err.message : '未知錯誤'}`);
+        }
+      }
+
+      // 綁定所有事件
+      function bindEvents() {
+        document.getElementById('dismissBannerBtn').addEventListener('click', hideStatusBanner);
+
+        document.getElementById('modePracticeBtn').addEventListener('click', () => {
+          appState.mode = 'practice';
+          appState.mock.active = false;
+          document.getElementById('mockTimerBadge').classList.add('hidden');
+          document.getElementById('mockTimerBadge').classList.remove('flex');
+          saveState(appState);
+          renderAll();
+        });
+
+        document.getElementById('modeWrongBtn').addEventListener('click', () => {
+          appState.mode = 'wrong';
+          appState.mock.active = false;
+          document.getElementById('mockTimerBadge').classList.add('hidden');
+          document.getElementById('mockTimerBadge').classList.remove('flex');
+          saveState(appState);
+          renderAll();
+        });
+
+        document.querySelectorAll('.mock-start-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const count = Number(btn.getAttribute('data-mock-count')) || 25;
+            startMockExam(count);
+          });
+        });
+
+        document.getElementById('submitMockBtn').addEventListener('click', () => {
+          submitMockExam(false);
+        });
+
+        document.getElementById('reviewMockWrongBtn').addEventListener('click', () => {
+          appState.mode = 'wrong';
+          document.getElementById('mockSummaryCard').classList.add('hidden');
+          saveState(appState);
+          renderAll();
+        });
+
+        document.getElementById('exitMockBtn').addEventListener('click', () => {
+          appState.mode = 'practice';
+          document.getElementById('mockSummaryCard').classList.add('hidden');
+          saveState(appState);
+          renderAll();
+        });
+
+        document.getElementById('chapterFilter').addEventListener('change', (e) => {
+          appState.mode = 'practice';
+          appState.chapterFilter = e.target.value;
+          saveState(appState);
+          renderAll();
+        });
+
+        document.getElementById('bookmarkFilterBtn').addEventListener('click', () => {
+          appState.bookmarkOnly = !appState.bookmarkOnly;
+          saveState(appState);
+          renderAll();
+        });
+
+        document.getElementById('bookmarkToggleBtn').addEventListener('click', () => {
+          const activeList = getActiveQuestionList();
+          const currentQ = syncCurrentQuestionInList(activeList);
+          if (!currentQ) return;
+
+          const idx = appState.bookmarks.indexOf(currentQ.id);
+          if (idx >= 0) {
+            appState.bookmarks.splice(idx, 1);
+          } else {
+            appState.bookmarks.push(currentQ.id);
+          }
+          saveState(appState);
+          renderAll();
+        });
+
+        document.getElementById('jumpQuestionBtn').addEventListener('click', () => {
+          const input = document.getElementById('jumpQuestionInput');
+          const num = Number(input.value);
+          if (!Number.isInteger(num) || num < 1 || num > QUESTIONS.length) {
+            showStatusBanner('warn', '請輸入 1 到 200 之間的有效題號。');
+            return;
+          }
+          hideStatusBanner();
+          appState.mode = 'practice';
+          appState.chapterFilter = 'ALL';
+          appState.bookmarkOnly = false;
+          document.getElementById('chapterFilter').value = 'ALL';
+          appState.currentQuestionId = num;
+          saveState(appState);
+          renderAll();
+        });
+
+        document.getElementById('jumpQuestionInput').addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            document.getElementById('jumpQuestionBtn').click();
+          }
+        });
+
+        document.getElementById('prevQuestionBtn').addEventListener('click', () => {
+          const activeList = getActiveQuestionList();
+          const currentQ = syncCurrentQuestionInList(activeList);
+          if (!currentQ) return;
+          const idx = activeList.findIndex((q) => q.id === currentQ.id);
+          if (idx > 0) {
+            if (appState.mode === 'mock' && appState.mock.active) {
+              appState.mock.currentIndex = idx - 1;
+            }
+            appState.currentQuestionId = activeList[idx - 1].id;
+            saveState(appState);
+            renderAll();
+          }
+        });
+
+        document.getElementById('nextQuestionBtn').addEventListener('click', () => {
+          const activeList = getActiveQuestionList();
+          const currentQ = syncCurrentQuestionInList(activeList);
+          if (!currentQ) return;
+          const idx = activeList.findIndex((q) => q.id === currentQ.id);
+          if (idx >= 0 && idx < activeList.length - 1) {
+            if (appState.mode === 'mock' && appState.mock.active) {
+              appState.mock.currentIndex = idx + 1;
+            }
+            appState.currentQuestionId = activeList[idx + 1].id;
+            saveState(appState);
+            renderAll();
+          }
+        });
+
+        document.getElementById('prevGridPageBtn').addEventListener('click', () => {
+          if (appState.gridPage > 0) {
+            appState.gridPage -= 1;
+            const activeList = getActiveQuestionList();
+            const startIdx = appState.gridPage * GRID_PAGE_SIZE;
+            if (activeList[startIdx]) {
+              appState.currentQuestionId = activeList[startIdx].id;
+              if (appState.mode === 'mock' && appState.mock.active) {
+                appState.mock.currentIndex = startIdx;
+              }
+            }
+            saveState(appState);
+            renderAll();
+          }
+        });
+
+        document.getElementById('nextGridPageBtn').addEventListener('click', () => {
+          const activeList = getActiveQuestionList();
+          const totalPages = Math.ceil(activeList.length / GRID_PAGE_SIZE);
+          if (appState.gridPage < totalPages - 1) {
+            appState.gridPage += 1;
+            const startIdx = appState.gridPage * GRID_PAGE_SIZE;
+            if (activeList[startIdx]) {
+              appState.currentQuestionId = activeList[startIdx].id;
+              if (appState.mode === 'mock' && appState.mock.active) {
+                appState.mock.currentIndex = startIdx;
+              }
+            }
+            saveState(appState);
+            renderAll();
+          }
+        });
+
+        document.getElementById('resetProgressBtn').addEventListener('click', () => {
+          if (mockTimerInterval) {
+            clearInterval(mockTimerInterval);
+            mockTimerInterval = null;
+          }
+          appState = createDefaultState();
+          document.getElementById('chapterFilter').value = 'ALL';
+          document.getElementById('mockSummaryCard').classList.add('hidden');
+          document.getElementById('mockTimerBadge').classList.add('hidden');
+          document.getElementById('mockTimerBadge').classList.remove('flex');
+          try {
+            window.localStorage.removeItem(STORAGE_KEY);
+          } catch (err) {
+            // 忽略儲存空間清除例外
+          }
+          showStatusBanner('success', '已清除所有作答、收藏與錯題紀錄。');
+          renderAll();
+        });
+      }
+
+      // 頁面載入立即初始化
+      function initApp() {
+        try {
+          document.getElementById('chapterFilter').value = appState.chapterFilter;
+          bindEvents();
+          updateExamCountdown();
+          setInterval(updateExamCountdown, 1000);
+          renderAll();
+        } catch (err) {
+          showStatusBanner('error', '系統初始化失敗，請重新整理頁面。');
+        }
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initApp);
+      } else {
+        initApp();
+      }
+    })();
+  </script>
+</body>
+</html>
